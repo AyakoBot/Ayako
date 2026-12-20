@@ -44,5 +44,5 @@
  branch = main
 [submodule "packages/Satellites"]
 	path = packages/Satellites
-	url = https://github.com/Larsundso/Satellites.git
+	url = https://github.com/AyakoBot/Satellites.git
  branch = main
