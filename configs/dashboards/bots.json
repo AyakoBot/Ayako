@@ -1,0 +1,4571 @@
+{
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   }
+  ]
+ },
+ "description": "Every bot: is it online, in how many servers it is, what it receives from Discord and whether that reaches the functions. The metrics are explained in packages/Service/docs/metrics.md.",
+ "editable": true,
+ "fiscalYearStartMonth": 0,
+ "graphTooltip": 1,
+ "id": null,
+ "links": [
+  {
+   "asDropdown": true,
+   "icon": "external link",
+   "includeVars": false,
+   "keepTime": true,
+   "tags": [
+    "ayako"
+   ],
+   "targetBlank": false,
+   "title": "Ayako boards",
+   "tooltip": "",
+   "type": "dashboards",
+   "url": ""
+  }
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "At a glance (selected time range)",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Running for",
+   "description": "Time since the Gateway, the program with all bots, was last started. A short time after a deploy is normal. Without a deploy it means that the program crashed. No data: the program does not run, or a filter is set above.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "time() - max(ayako_gateway_manager_process_start_time_seconds)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "no data",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 0,
+    "y": 1
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Bots offline",
+   "description": "Bots whose process does not run. 0 is normal. The table below shows which. A bot is started again three times, then it stays offline until the Gateway is restarted.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_gateway_manager_bot_processes{state=\"expected\"}) - sum(ayako_gateway_manager_bot_processes{state=\"running\"})",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       },
+       {
+        "value": 1,
+        "color": "#dc3c3d"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 4,
+    "y": 1
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Connections down",
+   "description": "Connections to Discord that are down at this moment. Every bot has one, the main bot several, each for a part of its servers. 0 is normal.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "count(ayako_gateway_shard_connected == 0) or 0 * max(ayako_gateway_manager_bot_processes)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       },
+       {
+        "value": 1,
+        "color": "#dc3c3d"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 8,
+    "y": 1
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Custom bots offline",
+   "description": "Custom bots with a saved token that cannot receive direct messages at the moment. The section Custom bots shows the reason, the log of Satellites names the bot. A bot whose token no longer works stays here until its server saves a new one. No data: the program does not run, or a filter is set above.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_satellites_bots{state=\"wanted\"}) - sum(ayako_satellites_bots{state=\"connected\"})",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       },
+       {
+        "value": 3,
+        "color": "#fbb315"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 12,
+    "y": 1
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Events that got lost",
+   "description": "Events from Discord that no program received, because Redis refused them, the cache failed or nobody was listening. 0 is normal. Kinds of events that no program uses are not included, and neither is what Service misses while it restarts, because the API still receives it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(sum by (event, outcome) (increase(ayako_gateway_events_total{outcome=~\"failed|lost\"}[$__range])) or (sum by (event, outcome) (increase(ayako_gateway_events_total{outcome=\"nobody\"}[$__range])) and on (event) (sum by (event) (ayako_gateway_events_total{outcome=\"delivered\"}) > 0))) or 0 * max(ayako_gateway_manager_bot_processes)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       },
+       {
+        "value": 1,
+        "color": "#f18a59"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 16,
+    "y": 1
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Passed on in 0.25 s",
+   "description": "Share of the events of the main bot that reached the other programs within 0.25 seconds. Above 95 % is normal for it. With a filter: the chosen bot, which is slower, because plugin bots wait up to 2 seconds for the main bot in servers they share.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "100 * sum (increase(ayako_gateway_event_delivery_seconds_bucket{bot=\"main\",le=\"0.25\"}[$__range])) / sum (increase(ayako_gateway_event_delivery_seconds_count{bot=\"main\"}[$__range]))",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "no data",
+     "decimals": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 20,
+    "y": 1
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Servers",
+   "description": "Servers the main bot is in. With a filter: the chosen bot. Grows after a start until all servers are loaded.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_gateway_servers{bot=\"main\"})",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 0,
+    "y": 5
+   }
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "Servers gained",
+   "description": "Servers that added the main bot minus servers that removed it in this time. With a filter: the chosen bot.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "(sum (increase(ayako_gateway_server_changes_total{bot=\"main\",change=\"joined\"}[$__range])) or 0 * max(ayako_gateway_manager_bot_processes)) - (sum (increase(ayako_gateway_server_changes_total{bot=\"main\",change=\"left\"}[$__range])) or 0 * max(ayako_gateway_manager_bot_processes))",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 4,
+    "y": 5
+   }
+  },
+  {
+   "id": 10,
+   "type": "stat",
+   "title": "Events per second",
+   "description": "Events that the bots passed on, on average over this time.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(rate(ayako_gateway_events_total{outcome=\"delivered\"}[$__range]))",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "noValue": "no data",
+     "decimals": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 8,
+    "y": 5
+   }
+  },
+  {
+   "id": 11,
+   "type": "stat",
+   "title": "Slowest heartbeat now",
+   "description": "Longest answer time of Discord to a sign of life. Below 0.3 seconds is normal.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max(ayako_gateway_heartbeat_seconds)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "no data",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       },
+       {
+        "value": 0.5,
+        "color": "#fbb315"
+       },
+       {
+        "value": 2,
+        "color": "#dc3c3d"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 12,
+    "y": 5
+   }
+  },
+  {
+   "id": 12,
+   "type": "stat",
+   "title": "Still to load",
+   "description": "Servers whose members, roles or channels are still being loaded. High after a start, then it falls to about 0.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_gateway_queue_length{queue=~\"member-lists|server-data\"})",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 16,
+    "y": 5
+   }
+  },
+  {
+   "id": 13,
+   "type": "stat",
+   "title": "Custom bots checked",
+   "description": "Time since the list of custom bots was last read from the database. This happens at least every 90 seconds. If the time grows, new or changed bots are not picked up. No data: the program does not run, or a filter is set above.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "time() - max(ayako_satellites_last_check_timestamp_seconds)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "no data",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       },
+       {
+        "value": 120,
+        "color": "#fbb315"
+       },
+       {
+        "value": 600,
+        "color": "#dc3c3d"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "no data",
+         "color": "text",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "orientation": "auto",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 20,
+    "y": 5
+   }
+  },
+  {
+   "id": 14,
+   "type": "row",
+   "title": "Bots compared",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 9
+   }
+  },
+  {
+   "id": 15,
+   "type": "table",
+   "title": "All bots",
+   "description": "One line per bot. running: processes, 0 means offline. online: share of this time in which it was connected to Discord, for the main bot its worst connection. 99 % or more is normal. servers: now. joined and left: in this time. installed: people who added the bot to their own account (rounded by Discord). used: commands, buttons and forms it answered; custom stands for all custom bots together. passed on: events the functions received through this bot. double: events another bot had already passed on, normal for bots that share servers. exits: crashes. Click a bot to filter the whole board.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max by (bot) (ayako_gateway_manager_bot_processes{state=\"running\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "100 * min by (bot) (sum_over_time(ayako_gateway_shard_connected[$__range])) / max by (bot) (count_over_time(ayako_gateway_manager_bot_processes{state=\"expected\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (ayako_gateway_servers)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_server_changes_total{change=\"joined\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "E",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_server_changes_total{change=\"left\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "F",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max by (bot) (ayako_gateway_users{kind=\"installed\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "G",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_service_interactions_total{kind!=\"autocomplete\",result=\"answered\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "H",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_events_total{outcome=\"delivered\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "I",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_events_total{outcome=\"duplicate\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "J",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max by (bot) (ayako_gateway_heartbeat_seconds)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "K",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (ayako_gateway_process_resident_memory_bytes)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "L",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_manager_process_changes_total{change=\"exited\"}[$__range])) > 0",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "bot": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4,
+       "Value #E": 5,
+       "Value #F": 6,
+       "Value #G": 7,
+       "Value #H": 8,
+       "Value #I": 9,
+       "Value #J": 10,
+       "Value #K": 11,
+       "Value #L": 12
+      },
+      "renameByName": {
+       "Value #A": "running",
+       "Value #B": "online",
+       "Value #C": "servers",
+       "Value #D": "joined",
+       "Value #E": "left",
+       "Value #F": "installed",
+       "Value #G": "used",
+       "Value #H": "passed on",
+       "Value #I": "double",
+       "Value #J": "heartbeat",
+       "Value #K": "memory",
+       "Value #L": "exits"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "running"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "online"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "servers"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "joined"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "left"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "installed"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "used"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "passed on"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "double"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "heartbeat"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "s"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "memory"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "exits"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "bot"
+      },
+      "properties": [
+       {
+        "id": "links",
+        "value": [
+         {
+          "title": "Show only this on the whole board",
+          "url": "/d/ayako-bots?${__url_time_range}&var-filter=bot%7C%3D%7C${__value.raw}",
+          "targetBlank": false
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "bot"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 175
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "servers",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 17,
+    "w": 24,
+    "x": 0,
+    "y": 10
+   }
+  },
+  {
+   "id": 16,
+   "type": "row",
+   "title": "Growth",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 27
+   }
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "Main bot added and removed",
+   "description": "Servers per hour that added the main bot (up) or removed it (down). With a filter: the chosen bot.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum (increase(ayako_gateway_server_changes_total{bot=\"main\",change=\"joined\"}[$__rate_interval]))",
+     "legendFormat": "added",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum (increase(ayako_gateway_server_changes_total{bot=\"main\",change=\"left\"}[$__rate_interval]))",
+     "legendFormat": "removed",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "lineWidth": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "mappings": [],
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "added"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "removed"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#eb6263"
+        }
+       },
+       {
+        "id": "custom.transform",
+        "value": "negative-Y"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "1h",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 28
+   }
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "Plugin bots added and removed",
+   "description": "Servers per hour that added one of the plugin bots (up) or removed it (down), all plugin bots together. With a filter: the chosen bot.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum (increase(ayako_gateway_server_changes_total{bot!=\"main\",change=\"joined\"}[$__rate_interval]))",
+     "legendFormat": "added",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum (increase(ayako_gateway_server_changes_total{bot!=\"main\",change=\"left\"}[$__rate_interval]))",
+     "legendFormat": "removed",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "lineWidth": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "mappings": [],
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "added"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "removed"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#eb6263"
+        }
+       },
+       {
+        "id": "custom.transform",
+        "value": "negative-Y"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "1h",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 28
+   }
+  },
+  {
+   "id": 39,
+   "type": "table",
+   "title": "Thank-you messages",
+   "description": "What a server got to see after it added a bot. thread: a private thread with the person who added it. channel: the system channel or the first one the bot can write in. nowhere: no channel let the bot write, so nobody saw the message and its switches.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_service_greetings_total{place=\"thread\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_service_greetings_total{place=\"channel\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_service_greetings_total{place=\"nowhere\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "bot": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3
+      },
+      "renameByName": {
+       "Value #A": "thread",
+       "Value #B": "channel",
+       "Value #C": "nowhere"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "thread"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "channel"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "nowhere"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "channel",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 10,
+    "x": 0,
+    "y": 36
+   }
+  },
+  {
+   "id": 40,
+   "type": "table",
+   "title": "Functions switched by servers",
+   "description": "Main switches that people turned, and where. by help: the buttons in the thank-you message. settings: /settings on Discord. dashboard: the website. For level-ups look at lvlupMode: on means that members see them, off that they are silent. The button also sends active for them, so do not add up both lines. Servers that join get visible level-ups by themselves, which does not count here.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (plugin, setting, by) (increase(ayako_service_settings_changes_total{setting=~\".*[aA]ctive|lvlupMode\",value=~\"on|reactions|messages\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (plugin, setting, by) (increase(ayako_service_settings_changes_total{setting=~\".*[aA]ctive|lvlupMode\",value=~\"off|silent\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "plugin": 0,
+       "setting": 1,
+       "by": 2,
+       "Value #A": 3,
+       "Value #B": 4
+      },
+      "renameByName": {
+       "Value #A": "on",
+       "Value #B": "off"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "on"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "off"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "on",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 14,
+    "x": 10,
+    "y": 36
+   }
+  },
+  {
+   "id": 41,
+   "type": "table",
+   "title": "Servers that use commands",
+   "description": "Servers in which people used at least one command of the bot in the last 7 or 28 days, no matter which time range is chosen above. Slash commands and typed ones count, clicks do not. servers: where the bot is now. custom: all custom bots together, commands of other software on them included. A server can use several bots, so the lines cannot be added up; the graph next to this table shows the total. Counted since the end of December 2026, so 28 days are complete from the end of January 2027. Until then the numbers grow without more people using the bots.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max by (bot) (ayako_service_command_servers{days=\"7\",bot!=\"any\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max by (bot) (ayako_service_command_servers{days=\"28\",bot!=\"any\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (ayako_gateway_servers)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "bot": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3
+      },
+      "renameByName": {
+       "Value #A": "7 days",
+       "Value #B": "28 days",
+       "Value #C": "servers"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "7 days"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "28 days"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "servers"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "28 days",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 12,
+    "x": 0,
+    "y": 44
+   }
+  },
+  {
+   "id": 42,
+   "type": "timeseries",
+   "title": "Servers that use commands, all bots together",
+   "description": "Servers in which people used at least one command of any bot in the last 7 or 28 days. Every server counts once, no matter how many bots it uses. Counted since the end of December 2026, so 28 days are complete from the end of January 2027. Until then the numbers grow without more people using the bots.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max by (days) (ayako_service_command_servers{bot=\"any\"})",
+     "legendFormat": "last {{days}} days",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "last 28 days"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#7b7f87"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "last 7 days"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 12,
+    "x": 12,
+    "y": 44
+   }
+  },
+  {
+   "id": 19,
+   "type": "row",
+   "title": "Connection to Discord",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 54
+   }
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Connection changes",
+   "description": "ready: new session, events in between are lost. resumed: continued without loss. closed: the connection ended. error and socket-error: problems while connected. Some closed and resumed are normal, many ready are not. All bots start with ready.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (change) (increase(ayako_gateway_connection_changes_total[$__rate_interval]))",
+     "legendFormat": "{{change}}",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "lineWidth": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "closed"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#7b7f87"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "resumed"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "ready"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "error"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#f18a59"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "socket-error"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "5m",
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 55
+   }
+  },
+  {
+   "id": 21,
+   "type": "table",
+   "title": "Connection changes by bot",
+   "description": "ready: new sessions, events in between are lost. resumed: continued without loss. closed: ended. errors: problems while connected. A bot with many more ready than the others has a problem with its connection or token.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_connection_changes_total{change=\"ready\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_connection_changes_total{change=\"resumed\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_connection_changes_total{change=\"closed\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot) (increase(ayako_gateway_connection_changes_total{change=~\"error|socket-error\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "bot": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4
+      },
+      "renameByName": {
+       "Value #A": "ready",
+       "Value #B": "resumed",
+       "Value #C": "closed",
+       "Value #D": "errors"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "ready"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "resumed"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "closed"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "errors"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "ready"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "resumed"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 115
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "closed"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "errors"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "ready",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 10,
+    "x": 8,
+    "y": 55
+   }
+  },
+  {
+   "id": 22,
+   "type": "table",
+   "title": "Why connections ended",
+   "description": "code is the reason, all bots together. 1000, 1001, 1006 and 4000: ended for a while, normal. 4004: the token is wrong. 4014: a permission is missing in the developer settings.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (code) (increase(ayako_gateway_connection_changes_total{change=\"closed\"}[$__range])) > 0",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "code": 0,
+       "Value": 1
+      },
+      "renameByName": {
+       "Value": "times"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "times"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "times",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 6,
+    "x": 18,
+    "y": 55
+   }
+  },
+  {
+   "id": 23,
+   "type": "timeseries",
+   "title": "Connections down",
+   "description": "Connections to Discord that were down at some point, all bots together. At a start all of them are down for up to a minute. A bot that is offline has no connections and is not in here.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "count(min_over_time(ayako_gateway_shard_connected[$__rate_interval]) == 0) or 0 * max(ayako_gateway_manager_bot_processes)",
+     "legendFormat": "down",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "down"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 63
+   }
+  },
+  {
+   "id": 24,
+   "type": "timeseries",
+   "title": "Heartbeat",
+   "description": "Answer time of Discord to the regular signs of life of all connections.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max(max_over_time(ayako_gateway_heartbeat_seconds[$__rate_interval]))",
+     "legendFormat": "slowest",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "avg(ayako_gateway_heartbeat_seconds)",
+     "legendFormat": "average",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "slowest"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "average"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 63
+   }
+  },
+  {
+   "id": 25,
+   "type": "row",
+   "title": "Events",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 71
+   }
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "What happened to the events",
+   "description": "delivered: passed on. duplicate: another bot in the same server had already passed it on. skipped: dropped on purpose while a cache was being filled. nobody: no program was listening, normal for a few kinds of events that none uses. failed: Redis refused it. lost: the cache failed.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (outcome) (increase(ayako_gateway_events_total[$__rate_interval]))",
+     "legendFormat": "{{outcome}}",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "lineWidth": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "delivered"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "duplicate"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#7b7f87"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "skipped"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "nobody"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "failed"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "lost"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#f18a59"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "5m",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 72
+   }
+  },
+  {
+   "id": 27,
+   "type": "timeseries",
+   "title": "Passed on by the Gateway and received by Service",
+   "description": "Both numbers are nearly the same and should rise and fall together. If only received falls, the connection between the two programs is broken or Service is down.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum (increase(ayako_gateway_events_total{outcome=\"delivered\"}[$__rate_interval]))",
+     "legendFormat": "passed on",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum (increase(ayako_service_events_received_total[$__rate_interval]))",
+     "legendFormat": "received",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "passed on"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "received"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "5m",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 72
+   }
+  },
+  {
+   "id": 28,
+   "type": "timeseries",
+   "title": "Time to pass an event on",
+   "description": "19 of 20 events were faster. Normal is below 0.25 seconds for the main bot and below 2.5 seconds for the plugin bots, which wait up to 2 seconds for the main bot in servers they share.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "histogram_quantile(0.95, sum by (le) (increase(ayako_gateway_event_delivery_seconds_bucket{bot=\"main\"}[$__rate_interval])))",
+     "legendFormat": "main bot",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "histogram_quantile(0.95, sum by (le) (increase(ayako_gateway_event_delivery_seconds_bucket{bot!=\"main\"}[$__rate_interval])))",
+     "legendFormat": "plugin bots",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "main bot"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "plugin bots"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "15m",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 80
+   }
+  },
+  {
+   "id": 29,
+   "type": "table",
+   "title": "Events compared",
+   "description": "passed on: by the Gateway. double: already passed on by another bot. lost: failed, lost or heard by nobody. received: what arrived at Service.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (event) (increase(ayako_gateway_events_total{outcome=\"delivered\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (event) (increase(ayako_gateway_events_total{outcome=\"duplicate\"}[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (event) (sum by (event, outcome) (increase(ayako_gateway_events_total{outcome=~\"failed|lost\"}[$__range])) or (sum by (event, outcome) (increase(ayako_gateway_events_total{outcome=\"nobody\"}[$__range])) and on (event) (sum by (event) (ayako_gateway_events_total{outcome=\"delivered\"}) > 0))) > 0",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (event) (increase(ayako_service_events_received_total[$__range]))",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "event": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4
+      },
+      "renameByName": {
+       "Value #A": "passed on",
+       "Value #B": "double",
+       "Value #C": "lost",
+       "Value #D": "received"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "passed on"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "double"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "lost"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "received"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "passed on"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 115
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "double"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 95
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "lost"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 85
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "received"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 105
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "passed on",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 80
+   }
+  },
+  {
+   "id": 30,
+   "type": "timeseries",
+   "title": "Loading after a start",
+   "description": "Work that waits in the bots. member-lists: servers whose members are still to be loaded. server-data: roles, channels and so on. redis: commands waiting for Redis. All of them fall to about 0 after a start.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (queue) (ayako_gateway_queue_length{queue!=\"server-data-running\"})",
+     "legendFormat": "{{queue}}",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "member-lists"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "server-data"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "redis"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 24,
+    "x": 0,
+    "y": 88
+   }
+  },
+  {
+   "id": 31,
+   "type": "row",
+   "title": "Custom bots",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 96
+   }
+  },
+  {
+   "id": 32,
+   "type": "timeseries",
+   "title": "Custom bots wanted and connected",
+   "description": "wanted: custom bots with a saved token. connected: those that can receive direct messages.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "max by (state) (ayako_satellites_bots)",
+     "legendFormat": "{{state}}",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "wanted"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#7b7f87"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "connected"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 97
+   }
+  },
+  {
+   "id": 33,
+   "type": "timeseries",
+   "title": "Direct messages and clicks passed on",
+   "description": "What custom bots received in direct messages and passed on to Service. failed: Redis refused it, should stay at 0.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (event) (increase(ayako_satellites_events_total[$__rate_interval]))",
+     "legendFormat": "{{event}}",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum (increase(ayako_satellites_publish_failures_total[$__rate_interval])) or 0 * max(ayako_satellites_process_start_time_seconds)",
+     "legendFormat": "failed",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "lineWidth": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "mappings": [],
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "MESSAGE_CREATE"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "INTERACTION_CREATE"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "failed"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "5m",
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 97
+   }
+  },
+  {
+   "id": 34,
+   "type": "table",
+   "title": "Connections of the custom bots",
+   "description": "code 4004: the token no longer works. 4014: a permission is missing in the developer settings. not-started: the connection could not be opened. The log of Satellites names the bot.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (change, code) (increase(ayako_satellites_connection_changes_total[$__range])) > 0",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "change": 0,
+       "code": 1,
+       "Value": 2
+      },
+      "renameByName": {
+       "Value": "times"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "times"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "times",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 97
+   }
+  },
+  {
+   "id": 35,
+   "type": "row",
+   "title": "Processes",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 105
+   }
+  },
+  {
+   "id": 36,
+   "type": "timeseries",
+   "title": "Memory",
+   "description": "The manager starts and watches the bots. The main bot needs the most, because it is in the most servers.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_gateway_process_resident_memory_bytes{bot=\"main\"})",
+     "legendFormat": "main bot",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_gateway_process_resident_memory_bytes{bot!=\"main\"})",
+     "legendFormat": "plugin bots together",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_gateway_manager_process_resident_memory_bytes)",
+     "legendFormat": "manager",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum(ayako_satellites_process_resident_memory_bytes)",
+     "legendFormat": "custom bots",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "main bot"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "plugin bots together"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "manager"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "custom bots"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#d28e05"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 106
+   }
+  },
+  {
+   "id": 37,
+   "type": "timeseries",
+   "title": "Processor",
+   "description": "Share of one processor core. Every bot has its own process and can use about one core.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "100 * sum(rate(ayako_gateway_process_cpu_seconds_total{bot=\"main\"}[$__rate_interval]))",
+     "legendFormat": "main bot",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "100 * sum(rate(ayako_gateway_process_cpu_seconds_total{bot!=\"main\"}[$__rate_interval]))",
+     "legendFormat": "plugin bots together",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "100 * sum(rate(ayako_gateway_manager_process_cpu_seconds_total[$__rate_interval]))",
+     "legendFormat": "manager",
+     "instant": false,
+     "range": true
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "100 * sum(rate(ayako_satellites_process_cpu_seconds_total[$__rate_interval]))",
+     "legendFormat": "custom bots",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "no data",
+     "color": {
+      "mode": "palette-classic-by-name"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 0,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "mappings": [],
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "main bot"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "plugin bots together"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "manager"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "custom bots"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#d28e05"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "calcs": [],
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "5m",
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 106
+   }
+  },
+  {
+   "id": 38,
+   "type": "table",
+   "title": "Starts and exits",
+   "description": "exited: the process of the bot ended, normally by a crash. failed: it could not be started again.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "cdpj6ma4mq7swb"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "cdpj6ma4mq7swb"
+     },
+     "editorMode": "code",
+     "expr": "sum by (bot, change) (increase(ayako_gateway_manager_process_changes_total[$__range])) > 0",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "bot": 0,
+       "change": 1,
+       "Value": 2
+      },
+      "renameByName": {
+       "Value": "times"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "text"
+       }
+      ]
+     },
+     "custom": {
+      "align": "auto",
+      "filterable": true,
+      "minWidth": 70
+     },
+     "mappings": []
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "times"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "times",
+      "desc": true
+     }
+    ]
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 106
+   }
+  }
+ ],
+ "refresh": "1m",
+ "schemaVersion": 41,
+ "tags": [
+  "ayako",
+  "bots"
+ ],
+ "templating": {
+  "list": [
+   {
+    "type": "adhoc",
+    "name": "filter",
+    "label": "Only this bot",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "cdpj6ma4mq7swb"
+    },
+    "filters": [],
+    "baseFilters": [],
+    "defaultKeys": [
+     {
+      "text": "bot",
+      "value": "bot"
+     }
+    ],
+    "hide": 0,
+    "skipUrlSync": false
+   }
+  ]
+ },
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "timepicker": {},
+ "timezone": "browser",
+ "title": "Ayako Bots",
+ "uid": "ayako-bots",
+ "version": 1
+}
